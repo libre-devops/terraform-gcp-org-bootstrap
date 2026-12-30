@@ -69,9 +69,9 @@ variable "name_prefix" {
 }
 
 variable "oidc_attribute_condition" {
-  description = "CEL condition a GitHub token must meet before the workload identity provider accepts it. The default trusts any repository in the org on any ref. To pin the org by its id, which a rename cannot change, use assertion.repository_owner_id == '<numeric id>'."
+  description = "CEL condition a GitHub token must meet before the workload identity provider accepts it. Unset trusts any repository in the organisation on any ref, by the organisation's numeric id, which a rename cannot change and nobody else can take: assertion.repository_owner_id == '<id>'. A condition on a repository should use assertion.repository_id for the same reason."
   type        = string
-  default     = "assertion.repository_owner == 'libre-devops'"
+  default     = null
 }
 
 variable "org_id" {

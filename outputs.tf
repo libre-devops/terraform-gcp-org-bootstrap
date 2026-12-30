@@ -1,6 +1,6 @@
 output "oidc_attribute_condition" {
   description = "The condition configured on the GitHub workload identity provider."
-  value       = var.oidc_attribute_condition
+  value       = local.oidc_attribute_condition
 }
 
 output "org_id" {

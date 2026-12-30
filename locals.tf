@@ -16,6 +16,11 @@ locals {
   project_display_name = coalesce(var.project_display_name, local.project_id)
   bucket_name          = "bkt-${var.name_prefix}-${var.loc}-${var.env}-tfstate-${random_string.suffix.result}"
 
+  # The organisation's numeric id. A name can be given up and taken by somebody else; an id cannot.
+  github_org_id = tostring(jsondecode(data.github_rest_api.org.body).id)
+
+  oidc_attribute_condition = coalesce(var.oidc_attribute_condition, "assertion.repository_owner_id == '${local.github_org_id}'")
+
   # Every GitHub Actions token the provider accepts whose repository owner is the organisation.
-  github_principal_set = "principalSet://iam.googleapis.com/${google_iam_workload_identity_pool.github.name}/attribute.repository_owner/${var.github_org}"
+  github_principal_set = "principalSet://iam.googleapis.com/${google_iam_workload_identity_pool.github.name}/attribute.repository_owner_id/${local.github_org_id}"
 }

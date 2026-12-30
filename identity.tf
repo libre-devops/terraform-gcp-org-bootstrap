@@ -20,9 +20,16 @@ resource "google_iam_workload_identity_pool" "github" {
   depends_on = [time_sleep.wait_for_apis]
 }
 
+# The organisation as GitHub holds it, read for its numeric id. github_organization is not used: it
+# asks for a token scope that a token made for this bootstrap does not need.
+data "github_rest_api" "org" {
+  endpoint = "orgs/${var.github_org}"
+}
+
 # The trust itself. attribute_condition is checked on every token exchange, so a token from a
 # repository outside the organisation is refused before any role binding is looked at. The default
-# condition trusts any repository in the org on any ref.
+# condition trusts any repository in the org on any ref, and names the org by its numeric id:
+# GitHub's own advice, since a name can be given up and registered again by somebody else.
 resource "google_iam_workload_identity_pool_provider" "github" {
   workload_identity_pool_id          = google_iam_workload_identity_pool.github.workload_identity_pool_id
   workload_identity_pool_provider_id = var.workload_identity_provider_id
@@ -30,13 +37,14 @@ resource "google_iam_workload_identity_pool_provider" "github" {
 
   display_name        = "GitHub OIDC"
   description         = "GitHub Actions OIDC tokens for the ${var.github_org} organisation."
-  attribute_condition = var.oidc_attribute_condition
+  attribute_condition = local.oidc_attribute_condition
 
   attribute_mapping = {
-    "google.subject"             = "assertion.sub"
-    "attribute.ref"              = "assertion.ref"
-    "attribute.repository"       = "assertion.repository"
-    "attribute.repository_owner" = "assertion.repository_owner"
+    "google.subject"                = "assertion.sub"
+    "attribute.ref"                 = "assertion.ref"
+    "attribute.repository"          = "assertion.repository"
+    "attribute.repository_owner"    = "assertion.repository_owner"
+    "attribute.repository_owner_id" = "assertion.repository_owner_id"
   }
 
   oidc {

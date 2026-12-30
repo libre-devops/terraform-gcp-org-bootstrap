@@ -39,7 +39,8 @@ What it creates:
   network and with data access audit logs on for every service.
 - A **service account** for GitHub Actions, with no keys, and a **workload identity pool and
   provider** that trust GitHub's OIDC tokens from the configured organisation (a condition on the
-  token's claims, not a single branch subject).
+  token's claims, not a single branch subject). The organisation is named by its numeric id, which
+  the bootstrap reads from GitHub: a name can be given up and taken by somebody else, an id cannot.
 - An **Owner** role for that service account on the management project.
 - A **Cloud Storage bucket** for Terraform remote state: uniform bucket-level access, public
   access prevented, object versioning and seven days of soft delete.
@@ -48,10 +49,10 @@ What it creates:
   Storage, and no default network in new projects. The person running the bootstrap is granted
   Organisation Policy Administrator to set them. Set `enable_org_policies = false` to leave the
   organisation's policies as they are.
-- **GitHub organisation values**: the Google Cloud identifiers as organisation variables
-  (`GCP_PROJECT_ID`, `GCP_PROJECT_NUMBER`, `GCP_REGION`, `GCP_SERVICE_ACCOUNT`,
-  `GCP_WORKLOAD_IDENTITY_PROVIDER`) and the state bucket name as an organisation secret
-  (`GCP_TFSTATE_BUCKET`).
+- **GitHub organisation values**: the region as an organisation variable (`GCP_REGION`), and the
+  rest as organisation secrets (`GCP_PROJECT_ID`, `GCP_PROJECT_NUMBER`, `GCP_SERVICE_ACCOUNT`,
+  `GCP_WORKLOAD_IDENTITY_PROVIDER`, `GCP_TFSTATE_BUCKET`). None of them is a password: there are
+  no keys. A secret keeps them out of workflow logs, which anybody can read in a public repository.
 
 ## Azure equivalent
 
@@ -109,8 +110,8 @@ just discard-state
 ```
 
 Run `just` on its own to list every recipe (`validate`, `terraform-docs`, and so on). The
-published identifiers are now in your organisation (Google Cloud ids as variables, the state
-bucket name as a secret), ready for the Terraform pipelines that consume them.
+published values are now in your organisation (the region as a variable, the rest as secrets),
+ready for the Terraform pipelines that consume them.
 
 Project ids are unique across Google Cloud and can never be changed or used again, so settle
 `project_id` (default `prj-<name_prefix>-<loc>-<env>-mgt`) before the first apply.
@@ -126,9 +127,9 @@ permissions:
 steps:
   - uses: google-github-actions/auth@v3
     with:
-      project_id: ${{ vars.GCP_PROJECT_ID }}
-      workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
-      service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+      project_id: ${{ secrets.GCP_PROJECT_ID }}
+      workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+      service_account: ${{ secrets.GCP_SERVICE_ACCOUNT }}
 
   - run: terraform init -backend-config="bucket=${{ secrets.GCP_TFSTATE_BUCKET }}" -backend-config="prefix=${{ github.repository }}"
 ```
