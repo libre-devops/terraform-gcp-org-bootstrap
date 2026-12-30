@@ -43,7 +43,11 @@ What it creates:
   the bootstrap reads from GitHub: a name can be given up and taken by somebody else, an id cannot.
 - An **Owner** role for that service account on the management project.
 - A **Cloud Storage bucket** for Terraform remote state: uniform bucket-level access, public
-  access prevented, object versioning and seven days of soft delete.
+  access prevented, object versioning and seven days of soft delete. Every Terraform run leaves old
+  versions of the state file and the lock file behind, so a lifecycle rule removes a version one day
+  after it stops being the current one (`state_noncurrent_version_days`). Google runs the rule in
+  its own time, with no promise of how soon. A version it removes can still be restored for the
+  seven days of soft delete.
 - **Four organisation policies**, so the sensible thing is the default in every project, present
   and future: TLS 1.2 as the minimum for Google APIs, HTTPS only and no public access for Cloud
   Storage, and no default network in new projects. The person running the bootstrap is granted
@@ -226,6 +230,7 @@ No modules.
 | <a name="input_project_id"></a> [project\_id](#input\_project\_id) | Id of the project to create. Unset (null) means prj-<name\_prefix>-<loc>-<env>-mgt. Project ids are unique across Google Cloud and can never be changed or used again. | `string` | `null` | no |
 | <a name="input_regions"></a> [regions](#input\_regions) | Map of short region codes to Google Cloud region names, used to resolve loc to a region. | `map(string)` | <pre>{<br/>  "eun1": "europe-north1",<br/>  "euw1": "europe-west1",<br/>  "euw2": "europe-west2",<br/>  "use1": "us-east1"<br/>}</pre> | no |
 | <a name="input_service_account_id"></a> [service\_account\_id](#input\_service\_account\_id) | Account id of the service account GitHub Actions impersonates (the part of its email before the @). | `string` | `"sa-ldo-github-oidc-tfstate"` | no |
+| <a name="input_state_noncurrent_version_days"></a> [state\_noncurrent\_version\_days](#input\_state\_noncurrent\_version\_days) | Days an old version of a state or lock file is kept after a newer one replaces it, or after the file is deleted. Every Terraform run leaves old versions behind, so without a limit they pile up. A version removed by this rule stays restorable for the seven days of the bucket's soft delete. | `number` | `1` | no |
 | <a name="input_workload_identity_pool_id"></a> [workload\_identity\_pool\_id](#input\_workload\_identity\_pool\_id) | Id of the workload identity pool that holds the GitHub provider. | `string` | `"wip-ldo-github"` | no |
 | <a name="input_workload_identity_provider_id"></a> [workload\_identity\_provider\_id](#input\_workload\_identity\_provider\_id) | Id of the GitHub OIDC provider inside the workload identity pool. | `string` | `"github-oidc"` | no |
 

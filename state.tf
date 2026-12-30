@@ -22,5 +22,19 @@ resource "google_storage_bucket" "state" {
     retention_duration_seconds = 604800
   }
 
+  # Every run replaces the state file and makes and deletes a lock file, and versioning keeps each
+  # old copy for good. This removes an old copy once it has been old for the given number of days.
+  # Soft delete then keeps it restorable for seven days more.
+  lifecycle_rule {
+    action {
+      type = "Delete"
+    }
+
+    condition {
+      days_since_noncurrent_time = var.state_noncurrent_version_days
+      with_state                 = "ARCHIVED"
+    }
+  }
+
   depends_on = [time_sleep.wait_for_apis]
 }

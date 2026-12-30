@@ -43,7 +43,11 @@ What it creates:
   the bootstrap reads from GitHub: a name can be given up and taken by somebody else, an id cannot.
 - An **Owner** role for that service account on the management project.
 - A **Cloud Storage bucket** for Terraform remote state: uniform bucket-level access, public
-  access prevented, object versioning and seven days of soft delete.
+  access prevented, object versioning and seven days of soft delete. Every Terraform run leaves old
+  versions of the state file and the lock file behind, so a lifecycle rule removes a version one day
+  after it stops being the current one (`state_noncurrent_version_days`). Google runs the rule in
+  its own time, with no promise of how soon. A version it removes can still be restored for the
+  seven days of soft delete.
 - **Four organisation policies**, so the sensible thing is the default in every project, present
   and future: TLS 1.2 as the minimum for Google APIs, HTTPS only and no public access for Cloud
   Storage, and no default network in new projects. The person running the bootstrap is granted

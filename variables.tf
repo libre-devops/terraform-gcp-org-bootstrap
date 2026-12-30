@@ -134,6 +134,17 @@ variable "service_account_id" {
   }
 }
 
+variable "state_noncurrent_version_days" {
+  description = "Days an old version of a state or lock file is kept after a newer one replaces it, or after the file is deleted. Every Terraform run leaves old versions behind, so without a limit they pile up. A version removed by this rule stays restorable for the seven days of the bucket's soft delete."
+  type        = number
+  default     = 1
+
+  validation {
+    condition     = var.state_noncurrent_version_days >= 1 && floor(var.state_noncurrent_version_days) == var.state_noncurrent_version_days
+    error_message = "state_noncurrent_version_days must be a whole number of days, 1 or more."
+  }
+}
+
 variable "workload_identity_pool_id" {
   description = "Id of the workload identity pool that holds the GitHub provider."
   type        = string
