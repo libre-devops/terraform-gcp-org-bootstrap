@@ -18,3 +18,17 @@ billing_account = "000000-AAAAAA-000000"
 # workload_identity_provider_id = "github-oidc"
 # oidc_attribute_condition      = "assertion.repository_owner_id == '000000000'"
 # org_value_visibility          = "all"
+
+# activate_apis replaces the default list, so give the defaults and then your additions, for
+# example the API of a service whose module you test in this project.
+# activate_apis = [
+#   "cloudbilling.googleapis.com",
+#   "cloudresourcemanager.googleapis.com",
+#   "iam.googleapis.com",
+#   "iamcredentials.googleapis.com",
+#   "orgpolicy.googleapis.com",
+#   "secretmanager.googleapis.com",
+#   "serviceusage.googleapis.com",
+#   "storage.googleapis.com",
+#   "sts.googleapis.com",
+# ]
