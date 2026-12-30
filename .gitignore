@@ -1,0 +1,26 @@
+# Terraform state MUST NOT be committed: this run's state holds the published values. This is a
+# local-only bootstrap; discard the state after the run.
+*.tfstate
+*.tfstate.*
+.terraform/
+.terraform.lock.hcl
+crash.log
+crash.*.log
+
+# Real variable files and local overrides (keep the .example).
+*.tfvars
+*.tfvars.json
+!*.tfvars.example
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Plan output.
+*.tfplan
+*.plan
+
+# OS and editor.
+.DS_Store
+.idea/
+.vscode/

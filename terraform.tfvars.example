@@ -1,0 +1,20 @@
+# Copy to terraform.tfvars and fill in. terraform.tfvars is gitignored.
+
+# Required: the existing organisation and billing account.
+#   gcloud organizations list
+#   gcloud billing accounts list
+org_id          = "000000000000"
+billing_account = "000000-AAAAAA-000000"
+
+# Optional overrides (defaults shown).
+# loc                           = "euw2"
+# env                           = "dev"
+# github_org                    = "libre-devops"
+# name_prefix                   = "ldo"
+# project_id                    = "prj-ldo-euw2-dev-mgt"
+# project_display_name          = "prj-ldo-euw2-dev-mgt"
+# service_account_id            = "sa-ldo-github-oidc-tfstate"
+# workload_identity_pool_id     = "wip-ldo-github"
+# workload_identity_provider_id = "github-oidc"
+# oidc_attribute_condition      = "assertion.repository_owner == 'libre-devops'"
+# org_value_visibility          = "all"

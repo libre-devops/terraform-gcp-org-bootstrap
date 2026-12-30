@@ -1,0 +1,24 @@
+# Trivy scan waivers for this bootstrap.
+#
+# `just validate` passes this file with --ignorefile, so a waived finding stops failing the scan.
+# Every entry MUST also have a row in the "Security scan exceptions" table in HEADER.md, with the
+# same id and a justification, so the waiver is auditable.
+#
+# Only waive a finding you have a real, defensible reason to waive, and scope it with paths so it
+# applies only where intended.
+
+misconfigurations:
+  - id: GCP-0066
+    paths:
+      - "state.tf"
+    statement: >-
+      The state bucket is encrypted at rest with Google-managed keys. A customer-managed key needs
+      Cloud KMS: a key ring, a key and their own access rules, which this light-touch bootstrap
+      leaves out. Add one through a stack if your policy calls for it.
+  - id: GCP-0077
+    paths:
+      - "state.tf"
+    statement: >-
+      Access to the state bucket is recorded by Cloud Audit Logs: project.tf turns on data access
+      logs for every service, which Google recommends over bucket usage logs. A second bucket to
+      hold usage logs would record the same reads and writes again.
