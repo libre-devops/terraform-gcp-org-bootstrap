@@ -21,12 +21,18 @@ billing_account = "000000-AAAAAA-000000"
 # state_noncurrent_version_days = 1
 
 # activate_apis replaces the default list, so give the defaults and then your additions, for
-# example the API of a service whose module you test in this project.
+# example the API of a service whose module you test in this project. The additions below are the
+# ones the Libre DevOps Google modules need for their live tests: Compute Engine (networks,
+# firewall rules, Cloud NAT, instances), Identity-Aware Proxy (SSH to an instance with no external
+# address), Cloud KMS and Secret Manager.
 # activate_apis = [
 #   "cloudbilling.googleapis.com",
+#   "cloudkms.googleapis.com",
 #   "cloudresourcemanager.googleapis.com",
+#   "compute.googleapis.com",
 #   "iam.googleapis.com",
 #   "iamcredentials.googleapis.com",
+#   "iap.googleapis.com",
 #   "orgpolicy.googleapis.com",
 #   "secretmanager.googleapis.com",
 #   "serviceusage.googleapis.com",
